@@ -1,9 +1,10 @@
+
 name: Extract project and build APK
 
 on:
   push:
     paths:
-      - "SYSTEM-AWAKENING-0.6.0-cloud-build.zip"
+      - "SYSTEM-AWAKENING-0.6.0-cloud-build*.zip"
       - ".github/workflows/unpack-and-build.yml"
   workflow_dispatch:
 
@@ -19,7 +20,9 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -q SYSTEM-AWAKENING-0.6.0-cloud-build.zip -d extracted
+          ZIP_FILE=$(find . -maxdepth 1 -name 'SYSTEM-AWAKENING-0.6.0-cloud-build*.zip' -print -quit)
+          test -n "$ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d extracted
           cp -a extracted/SYSTEM-AWAKENING/. .
 
       - name: Set up JDK 21
@@ -51,3 +54,4 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
